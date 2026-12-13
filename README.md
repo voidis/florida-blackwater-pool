@@ -9,6 +9,15 @@ window, with largemouth bass, bluegill, Florida gar and sailfin mollies.
 
 [Full 4K still (3840 x 2160)](docs/pool-4k.jpg)
 
+## Quick start (Windows)
+
+Double-click `run.cmd`. It installs the packages on the first start, opens the
+scene at http://127.0.0.1:5173/, and keeps the server running while the window
+is open. On macOS or Linux, run `./run.sh` instead.
+
+No Bun or Node on the PC? The launcher says where to get one. The live scene
+above needs no install at all.
+
 ## Controls
 
 - Hold the left mouse button (or a trackpad click-drag) and move sideways to
@@ -17,7 +26,8 @@ window, with largemouth bass, bluegill, Florida gar and sailfin mollies.
 
 ## Run it
 
-Needs [Bun](https://bun.sh) (or Node 20 and npm).
+Needs [Bun](https://bun.sh) (or Node 20 and npm). These are the manual steps;
+`run.cmd` and `run.sh` do the same thing for you.
 
 ```sh
 bun install
