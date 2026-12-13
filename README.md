@@ -7,6 +7,8 @@ window, with largemouth bass, bluegill, Florida gar and sailfin mollies.
 
 ![The pool](docs/preview.jpg)
 
+[Full 4K still (3840 x 2160)](docs/pool-4k.jpg)
+
 ## Controls
 
 - Hold the left mouse button (or a trackpad click-drag) and move sideways to
@@ -25,10 +27,13 @@ bun run dev
 Open http://127.0.0.1:5173/.
 
 ```sh
-bun run build            # production build in dist/
-bun scripts/fps.mjs      # live frame rate and quality tier
+bun run build               # production build in dist/
+bun scripts/fps.mjs         # live frame rate and quality tier
 bun scripts/check-live.mjs  # pan and fish collision check
 ```
+
+Start `bun run dev` before the last two: they open a local Chrome and load
+http://127.0.0.1:5173/.
 
 ## What is here
 

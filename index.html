@@ -28,6 +28,31 @@
       body.dragging canvas {
         cursor: grabbing;
       }
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 3;
+        background: #000;
+        color: rgba(226, 222, 208, 0.7);
+        font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-align: center;
+        padding: 2rem;
+        transition: opacity 0.6s ease;
+      }
+      #loading.hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loading.error {
+        color: #e2b3a2;
+        letter-spacing: 0.08em;
+        text-transform: none;
+        font-size: 14px;
+      }
       #hint {
         position: fixed;
         left: 50%;
@@ -53,7 +78,20 @@
   </head>
   <body>
     <div id="app"></div>
+    <div id="loading">Loading the pool&hellip;</div>
     <div id="hint">Drag to look &middot; Scroll to zoom</div>
+    <script>
+      // The fish models are 35 MB, so the first visit can show black for a
+      // while. Keep the loading message up until the first frame, and turn it
+      // into a real message if a model fails to download.
+      addEventListener('unhandledrejection', function () {
+        var el = document.getElementById('loading');
+        if (!el) return;
+        el.classList.add('error');
+        el.textContent =
+          'The pool could not load. Check your connection and refresh.';
+      });
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

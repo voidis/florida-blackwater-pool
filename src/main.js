@@ -55,6 +55,8 @@ const WINDOW = {
 };
 
 const app = document.getElementById('app');
+const loading = document.getElementById('loading');
+let loadingGone = false;
 
 // Anti-aliasing comes from SMAA at the end of the post chain, and nothing
 // reads the canvas pixels back, so the context does not need MSAA or a
@@ -958,6 +960,17 @@ function frame() {
   post.grade.uniforms.uTime.value = time;
 
   post.composer.render();
+  // Clear the loading message on the first real frame. A still removes it at
+  // once, so the fade can never get into the picture.
+  if (loading && !loadingGone) {
+    loadingGone = true;
+    if (SHOT) {
+      loading.remove();
+    } else {
+      loading.classList.add('hide');
+      setTimeout(() => loading.remove(), 700);
+    }
+  }
 
   if (BENCH && !benchDone) {
     benchDone = true;
