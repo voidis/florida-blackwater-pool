@@ -73,6 +73,15 @@ export function createZoomView({ camera, post, params, shot, bench }) {
     let startX = 0;
     let startPan = 0;
     let pointerId = null;
+    // A phone has no wheel: two fingers set the zoom distance instead.
+    const pointers = new Map();
+    let pinchDist = 0;
+    let pinchZoom = 1;
+
+    function pinchDistance() {
+      const p = [...pointers.values()];
+      return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+    }
 
     function endDrag() {
       if (!dragging) return;
@@ -86,25 +95,68 @@ export function createZoomView({ camera, post, params, shot, bench }) {
       pointerId = null;
     }
 
+    function endAll() {
+      pointers.clear();
+      pinchDist = 0;
+      endDrag();
+    }
+
     if (canvas) {
       canvas.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
-        dragging = true;
-        startX = e.clientX;
-        startPan = panTarget;
-        pointerId = e.pointerId;
-        canvas.setPointerCapture(e.pointerId);
-        document.body.classList.add('dragging');
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch {
+          /* synthetic pointer */
+        }
         if (hint) hint.classList.add('hide');
+        if (pointers.size === 1) {
+          dragging = true;
+          startX = e.clientX;
+          startPan = panTarget;
+          pointerId = e.pointerId;
+          document.body.classList.add('dragging');
+        } else if (pointers.size === 2) {
+          // The second finger takes over: stop panning and measure the pinch.
+          dragging = false;
+          pointerId = null;
+          document.body.classList.remove('dragging');
+          pinchDist = pinchDistance();
+          pinchZoom = target;
+        }
       });
       canvas.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size >= 2 && pinchDist > 0) {
+          const d = pinchDistance();
+          if (d > 1) target = clamp(pinchZoom * (pinchDist / d), MIN, MAX);
+          return;
+        }
         if (!dragging || e.pointerId !== pointerId) return;
         panTarget = clamp(startPan - (e.clientX - startX) * 0.0018, -PAN_MAX, PAN_MAX);
       });
-      canvas.addEventListener('pointerup', endDrag);
-      canvas.addEventListener('pointercancel', endDrag);
-      window.addEventListener('blur', endDrag);
+      const release = (e) => {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) pinchDist = 0;
+        if (pointers.size === 1) {
+          // A finger is still down after the pinch: carry on as a one-finger
+          // drag from where it is now, so the view does not jump.
+          const [id, p] = [...pointers.entries()][0];
+          dragging = true;
+          pointerId = id;
+          startX = p.x;
+          startPan = panTarget;
+          document.body.classList.add('dragging');
+        } else if (pointers.size === 0) {
+          endDrag();
+        }
+      };
+      canvas.addEventListener('pointerup', release);
+      canvas.addEventListener('pointercancel', release);
+      window.addEventListener('blur', endAll);
     }
 
     window.addEventListener(

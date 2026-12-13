@@ -17,11 +17,27 @@ const loader = new GLTFLoader();
 // Build the URLs from the page base: the same files then load from the dev
 // server root and from a GitHub Pages project path such as /pool/.
 const MODEL_BASE = `${import.meta.env.BASE_URL}models/`;
+// The four models are about 35 MB together. Report how much has arrived, so
+// the loading message on a slow link is not a still black screen.
+const loadingEl = document.getElementById('loading');
+const progress = new Map();
+const MODEL_COUNT = 4;
+function trackModel(name) {
+  return (e) => {
+    if (!e || !e.lengthComputable || !e.total) return;
+    progress.set(name, e.loaded / e.total);
+    if (!loadingEl) return;
+    let sum = 0;
+    for (const v of progress.values()) sum += v;
+    const pct = Math.min(99, Math.round((sum / MODEL_COUNT) * 100));
+    loadingEl.textContent = `Loading the pool\u2026 ${pct}%`;
+  };
+}
 const [bassGltf, bluegillGltf, garGltf, mollyGltf] = await Promise.all([
-  loader.loadAsync(`${MODEL_BASE}largemouth-bass.glb`),
-  loader.loadAsync(`${MODEL_BASE}bluegill.glb`),
-  loader.loadAsync(`${MODEL_BASE}florida-gar.glb`),
-  loader.loadAsync(`${MODEL_BASE}sailfin-molly.glb`),
+  loader.loadAsync(`${MODEL_BASE}largemouth-bass.glb`, trackModel('bass')),
+  loader.loadAsync(`${MODEL_BASE}bluegill.glb`, trackModel('bluegill')),
+  loader.loadAsync(`${MODEL_BASE}florida-gar.glb`, trackModel('gar')),
+  loader.loadAsync(`${MODEL_BASE}sailfin-molly.glb`, trackModel('molly')),
 ]);
 
 function hash(n) {

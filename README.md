@@ -22,7 +22,7 @@ above needs no install at all.
 
 - Hold the left mouse button (or a trackpad click-drag) and move sideways to
   look left and right. The arrow keys pan too.
-- Scroll, or press `+` and `-`, to zoom.
+- Pinch on a phone, scroll, or press `+` and `-`, to zoom.
 
 ## Run it
 
