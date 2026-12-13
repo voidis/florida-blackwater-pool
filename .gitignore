@@ -1,0 +1,11 @@
+node_modules/
+dist/
+shots/
+*.log
+.DS_Store
+
+# These PNGs are build outputs: the same textures are embedded in the GLBs.
+public/models/*.png
+
+# Python cache from the Blender scripts
+__pycache__/
